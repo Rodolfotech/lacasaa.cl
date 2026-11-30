@@ -564,6 +564,7 @@
 
 		root.querySelector('[data-jg-logout]').addEventListener('click', function () {
 			clearSession();
+			try { window.sessionStorage.removeItem(CLAVE_CACHE_PANEL); } catch (e) {}
 			apiFetch('/logout', { method: 'POST' }).finally(function () {
 				window.location.href = LOGIN_URL;
 			});
@@ -573,9 +574,35 @@
 		initUploadForm(root, state);
 		mountHints(root, state);
 
+		// Todo el panel (cabecera incluida) queda oculto hasta tener el caché pintado y los datos cargados,
+		// y se muestra de una sola vez. Tiempo máximo de espera: 1,5 s (si una petición no responde).
+		root.setAttribute('data-jg-ready', '0');
+		var mostrado = false;
+		var mostrarPanel = function () {
+			if (!mostrado) {
+				mostrado = true;
+				root.setAttribute('data-jg-ready', '1');
+			}
+		};
+		window.setTimeout(mostrarPanel, 1500);
+
+		// Al recargar se pinta primero lo último que mostró el panel (guardado en la sesión del navegador)
+		// y después se piden los datos frescos. Si nada cambió, la vista queda igual.
+		var cache = leerCachePanel(session);
+		if (cache) {
+			state.categories = cache.categories || [];
+			state.allTotal = cache.allTotal || 0;
+			state.images = cache.images || [];
+			state.total = cache.total || 0;
+			pintarCategorias(root, state);
+			renderCategoryTabs(root, state);
+			renderImagesGrid(root, state);
+			pintarPaginacion(root, state);
+		}
+
 		loadCategories(root, state).then(function () {
-			loadImages(root, state);
-		});
+			return loadImages(root, state);
+		}).then(mostrarPanel, mostrarPanel);
 	}
 
 	// ---- categorías: select, gestor lateral, tabs con contador ---------------
@@ -606,16 +633,60 @@
 		return resultado;
 	}
 
+	// ---- caché de la última vista del panel (sessionStorage) -----------------
+
+	var CLAVE_CACHE_PANEL = 'jg_panel_cache';
+
+	function leerCachePanel(session) {
+		try {
+			var dato = JSON.parse(window.sessionStorage.getItem(CLAVE_CACHE_PANEL));
+			return dato && session && dato.user === session.user.id ? dato : null;
+		} catch (e) {
+			return null;
+		}
+	}
+
+	// Mezcla los campos nuevos con lo guardado. Las piezas solo se guardan en la vista por defecto.
+	function guardarCachePanel(state, campos) {
+		var session = getSession();
+		if (!session) {
+			return;
+		}
+		var dato = leerCachePanel(session) || { user: session.user.id };
+		Object.keys(campos).forEach(function (clave) {
+			dato[clave] = campos[clave];
+		});
+		try {
+			window.sessionStorage.setItem(CLAVE_CACHE_PANEL, JSON.stringify(dato));
+		} catch (e) {}
+	}
+
+	function pintarCategorias(root, state) {
+		renderCategorySelect(root, state.categories);
+		renderParentSelect(root, state.categories);
+		refrescarCategoriasSubida(root, state);
+		renderCategoryManagerList(root, state);
+	}
+
+	function pintarPaginacion(root, state) {
+		renderPaginationControl(root.querySelector('[data-jg-pagination]'), {
+			page: state.page,
+			perPage: state.perPage,
+			total: state.total,
+			onChange: function (page) {
+				state.page = page;
+				loadImages(root, state);
+			},
+		});
+	}
+
 	function loadCategories(root, state) {
 		return apiFetch('/categories')
 			.then(function (result) {
 				if (result.ok) {
 					state.categories = result.data;
 				}
-				renderCategorySelect(root, state.categories);
-				renderParentSelect(root, state.categories);
-				refrescarCategoriasSubida(root, state);
-				renderCategoryManagerList(root, state);
+				pintarCategorias(root, state);
 				return apiFetch('/images?per_page=1&page=1');
 			})
 			.then(function (totalsResult) {
@@ -623,6 +694,7 @@
 					state.allTotal = totalsResult.data.total;
 				}
 				renderCategoryTabs(root, state);
+				guardarCachePanel(state, { categories: state.categories, allTotal: state.allTotal });
 			});
 	}
 
@@ -1215,14 +1287,17 @@
 
 	function loadImages(root, state) {
 		var container = root.querySelector('[data-jg-images-grid]');
-		container.innerHTML = '<p class="jg-empty">Cargando imágenes…</p>';
+		// Solo la primera carga muestra "Cargando"; las recargas mantienen las tarjetas hasta tener datos nuevos (sin parpadeo).
+		if (!container.hasChildNodes()) {
+			container.innerHTML = '<p class="jg-empty">Cargando imágenes…</p>';
+		}
 
 		var params = '?per_page=' + state.perPage + '&page=' + state.page;
 		if (state.selectedCategory !== 'all') {
 			params += '&category_id=' + encodeURIComponent(state.selectedCategory);
 		}
 
-		apiFetch('/images' + params).then(function (result) {
+		return apiFetch('/images' + params).then(function (result) {
 			if (!result.ok) {
 				container.innerHTML = '';
 				var err = document.createElement('p');
@@ -1236,15 +1311,10 @@
 			state.total = result.data.total || 0;
 
 			renderImagesGrid(root, state);
-			renderPaginationControl(root.querySelector('[data-jg-pagination]'), {
-				page: state.page,
-				perPage: state.perPage,
-				total: state.total,
-				onChange: function (page) {
-					state.page = page;
-					loadImages(root, state);
-				},
-			});
+			pintarPaginacion(root, state);
+			if (state.selectedCategory === 'all' && state.page === 1) {
+				guardarCachePanel(state, { images: state.images, total: state.total });
+			}
 		});
 	}
 
@@ -1398,6 +1468,7 @@
 							window.alert(result.data.message || "No se pudo eliminar la imagen.");
 							return;
 						}
+						card.remove();
 						refreshAfterMutation(root, state);
 					});
 				});

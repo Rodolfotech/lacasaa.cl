@@ -1,7 +1,7 @@
 /*
 Theme Name: CASA A
 Description: Theme visual para CASA A, espacio boutique multifuncional y hub creativo.
-Version: 1.4.109
+Version: 1.4.114
 Requires at least: 6.0
 Requires PHP: 7.3
 Text Domain: casa-a
@@ -5678,4 +5678,32 @@ body.home .casa-a-header.is-forzado {
 
 body:has(.casa-a-cookies:not([hidden])) {
 	padding-bottom: 180px;
+}
+
+/* Catálogo en móvil y tablet (hasta 860 px): sin filtro lateral; las categorías están en el menú hamburguesa */
+@media (max-width: 860px) {
+	.casa-a-filtros {
+		display: none;
+	}
+}
+
+/* Catálogo en móvil (hasta 600 px): dos productos por fila, cada tarjeta vertical */
+@media (max-width: 600px) {
+	.casa-a-productos {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 32px 12px;
+	}
+}
+
+/* Mi reserva en móvil y tablet (hasta 860 px): primero los productos y abajo el formulario */
+@media (max-width: 860px) {
+	.casa-a-reserva-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 40px;
+	}
+
+	.casa-a-reserva-form-wrap {
+		max-width: none;
+		justify-self: stretch;
+	}
 }

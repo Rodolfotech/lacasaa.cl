@@ -13,7 +13,7 @@ Requisitos principales:
 
 ## Estado actual
 
-### Theme `casa-a` (versión 1.4.109)
+### Theme `casa-a` (versión 1.4.114)
 
 Ruta: `wp-content/themes/casa-a/`. Activo.
 
@@ -53,14 +53,15 @@ Ruta: `wp-content/themes/casa-a/`. Activo.
 - Botón "Solicitar cotización" abajo, en taupe; desactivado si no hay productos. Lleva a `/mi-reserva/`.
 
 **Catálogo (`/producto/`):**
-- **Filtro lateral:** muestra todas las categorías creadas en el plugin, agrupadas por principal. Si una principal no tiene subcategorías, aparece una sola vez como filtro, sin repetirse debajo. Cada principal tiene un botón + / − para desplegar sus subcategorías, una debajo de otra. Si una subcategoría activa está en el filtro, su grupo se abre al cargar. Sin texto "Arriendo", "Catálogo", "Solo disponibles" ni "Limpiar filtros".
+- **Filtro lateral:** en pantallas de 860 px o menos no se muestra (`.casa-a-filtros`, `display: none`); en móvil las categorías están solo en el menú hamburguesa. En escritorio muestra todas las categorías creadas en el plugin, agrupadas por principal. Si una principal no tiene subcategorías, aparece una sola vez como filtro, sin repetirse debajo. Cada principal tiene un botón + / − para desplegar sus subcategorías, una debajo de otra. Si una subcategoría activa está en el filtro, su grupo se abre al cargar. Sin texto "Arriendo", "Catálogo", "Solo disponibles" ni "Limpiar filtros".
 - **Listado:** agrupado por categoría principal y subcategoría, con título en negrita y subtítulo en gris. Cada subcategoría muestra **6 productos por página** con paginación (reutiliza `paginacion.js`).
-- **Tarjetas:** foto (abre el modal), código, nombre y precio por día. Si no está disponible, etiqueta "No disponible".
+- **Tarjetas:** foto (abre el modal), código, nombre y precio por día. En móvil (600 px o menos) se muestran dos productos por fila, cada tarjeta vertical. Si no está disponible, etiqueta "No disponible".
 - **Modal de producto:** galería con miniaturas, descripción (debajo de su título, máximo dos líneas), medidas, valor de arriendo, unidades disponibles, cantidad y "Agregar a mi reserva". Al agregar muestra "Agregado a tu reserva." con "Ir a Mi reserva →" a la derecha, en la misma fila. Si la pieza no está disponible, la foto muestra la etiqueta "No disponible", el botón queda deshabilitado (y los botones de cantidad también) y debajo aparece: "Si quieres consultar por este producto, contáctanos." (enlace a `/contacto/`). Lo controla `assets/js/producto-modal.js` (`estaDisponible()`: `disponible` y stock > 0) con `template-parts/modal-producto.php`.
 
 **Mi reserva (página `/mi-reserva/`):**
 - **Requisito:** la página debe existir con la plantilla "Mi reserva" (`template-mi-reserva.php`). Sin la plantilla no se muestra el formulario ni los productos.
 - **Sin productos:** los campos y el botón quedan deshabilitados, y aparece el modal "Debes seleccionar al menos un producto." al cargar la página, al quitar el último producto y al hacer clic en el formulario bloqueado. No aparece tras un envío ni durante la espera.
+- **En móvil y tablet (860 px o menos):** una sola columna, primero la lista de productos y abajo el formulario.
 - **Lista:** misma selección, paginada de 2 en 2. Cada producto tiene un basurero arriba a la derecha. Al pulsarlo aparece el modal "¿Estás seguro?" con "El producto se eliminará de tu selección.", con Cancelar (gris taupe, hover gris) y Aceptar (negro, hover taupe), centrados. Esc o un clic fuera cierran sin quitar.
 - **Ancho:** el contenido coincide con el del footer (contenedor de 1154 px, de 399 a 1521 px en pantalla de 1920); el formulario se limita a 560 px. Reglas finales al final de `style.css`.
 - **Formulario** (todos obligatorios, salvo Mensaje, que es el comentario):
@@ -94,7 +95,7 @@ Ruta: `wp-content/themes/casa-a/`. Activo.
 **Footer:** fondo gris claro, franja taupe arriba, contenido centrado en 1170 px. Columnas: marca con logo y descripción, Contacto, Horario y Ayuda. Barra inferior con copyright y, a la derecha, "Política de privacidad" y "Configurar cookies". En la columna Ayuda, "Condiciones de arriendo" lleva a `/condiciones-de-arriendo/`. El pie queda siempre al final de la página, aunque el contenido sea corto (regla de `body` en `style.css`).
 
 **Cookies (ley 21.719):** banner con el texto "Usamos cookies de medición (Google Analytics, Microsoft Clarity y Google Tag Manager) para entender cómo se usa el sitio. Solo se instalan si las aceptas. Más información en la Política de privacidad." (`template-parts/cookies-banner.php`, `data-version="2"`).
-- **Ubicación y comportamiento:** fijo al pie de la pantalla mientras no se acepte ni rechace (no bloquea el resto del sitio). Se muestra en **cada visita** del mismo usuario. Ocupa el ancho completo y la página deja espacio para él (`body:has(...)`).
+- **Ubicación y comportamiento:** fijo al pie de la pantalla mientras no se acepte ni rechace (no bloquea el resto del sitio). Se muestra **una vez por sesión de navegación**: si se acepta o rechaza, al recargar no vuelve a aparecer; aparece de nuevo solo al cerrar el navegador y volver a entrar (marca `casa_a_cookies_visto` en `sessionStorage`). Ocupa el ancho completo y la página deja espacio para él (`body:has(...)`).
 - **Botones:** "Aceptar" (taupe) y "Rechazar" (gris claro), del mismo tamaño. Rechazar borra las cookies analíticas.
 - **Analítica:** Google Tag Manager (GTM-5CFDL8ZS) y Microsoft Clarity (zi7qd4b8ue) se cargan solo si la última decisión guardada es aceptada. La decisión se guarda en el navegador (`casa_a_cookies`, con fecha y versión).
 - **"Configurar cookies"** del pie reabre el banner y muestra la decisión vigente.
@@ -124,7 +125,7 @@ Ruta: `wp-content/themes/casa-a/`. Activo.
 | Galería (login) | `galeria` | shortcode `[jwt_gallery]` |
 | Galería panel | `galeria-panel` | shortcode `[jwt_gallery_panel]` |
 
-### Catálogo de productos (integrado en `jwt-gallery` 2.1.6)
+### Catálogo de productos (integrado en `jwt-gallery` 2.1.11)
 
 El catálogo ya no es un plugin aparte: su código está en `wp-content/plugins/jwt-gallery/includes/catalogo/`. El plugin `casa-a-catalogo` está retirado. **No se instala junto a `jwt-gallery`**: sus funciones se repiten y PHP falla.
 
@@ -133,7 +134,7 @@ El catálogo ya no es un plugin aparte: su código está en `wp-content/plugins/
 - **Sincronización con la galería** (`includes/catalogo/sync-galeria.php`): cada pieza publicada en el panel crea o actualiza su producto, con título, descripción, medidas, categoría (buscada dentro de su principal), precio, cantidad, disponibilidad y las imágenes. La casilla "No disponible" manda sobre la cantidad. Si una imagen ya importada perdió su archivo, se reimporta. La primera imagen queda como destacada. Si la pieza va a la papelera, el producto también.
 - **Espejo de categorías** (`includes/catalogo/espejo-categorias.php`): cada categoría creada en el panel (`jg_gallery_category`) tiene su copia en `categoria_producto`. Al crear, editar, mover o eliminar una categoría o subcategoría en el panel, el catálogo se actualiza solo. La copia se busca por nombre **dentro del mismo padre**. Las copias se marcan con `_casa_a_origen`; el menú y el filtro muestran solo las que tienen una categoría del panel existente.
 
-### Plugin `jwt-gallery` ("CASA A Panel"), versión 2.1.6
+### Plugin `jwt-gallery` ("CASA A Panel"), versión 2.1.11
 
 Ruta: `wp-content/plugins/jwt-gallery/`. Activo.
 
@@ -150,6 +151,8 @@ Ruta: `wp-content/plugins/jwt-gallery/`. Activo.
 - **Tarjetas del panel:** imagen con contador x/3, etiqueta de categoría arriba a la izquierda y etiqueta "No disponible" abajo a la izquierda.
 - **Almacenamiento:** imágenes en `wp-content/uploads/jg-gallery/`. Esa carpeta debe ser escribible por el usuario del servidor (`www-data`).
 - **Estilo:** el mismo del theme (paleta, Cascadia Code, esquinas rectas, botones negros con mayúsculas).
+- **Eliminar una pieza:** la tarjeta se quita al instante y la cuadrícula no se vacía al recargar (`loadImages()` solo muestra "Cargando" en la primera carga).
+- **Carga del panel (2.1.8 a 2.1.11):** al recargar, el panel pinta primero lo último que mostró (`sessionStorage`, clave `jg_panel_cache`, por usuario; se borra al cerrar sesión) y después pide los datos frescos. Todo el panel, cabecera incluida, permanece oculto (`data-jg-ready="0"`) hasta tenerlo listo, con tiempo máximo de 1,5 s.
 - **Seguridad:** XML-RPC deshabilitado; los endpoints del plugin requieren sesión válida.
 
 ## Decisiones y pendientes
@@ -170,7 +173,7 @@ Ruta: `wp-content/plugins/jwt-gallery/`. Activo.
 - El PHP de línea de comandos es 7.3, pero WordPress 7.1 exige 7.4. Para scripts de mantenimiento se usa `/usr/bin/php8.3`.
 - Hay caché de página (LiteSpeed): tras cambios, recargar con Ctrl+F5 y purgar la caché del servidor.
 - **Local:** el plugin `casa-a-catalogo` se retiró de `wp-content/plugins/` (copia en el scratchpad) porque chocaba con `jwt-gallery`. El `.htaccess` local tiene `RewriteBase /wordpress/proyecto4/`, que es solo para este entorno.
-- **Producción (`lacasaa.cl`):** `CASA A Panel` activo, theme `CASA A` activo, `casa-a-catalogo` no instalado. Falta subir `casa-a-theme-1.4.109.zip` y `jwt-gallery-2.1.6.zip`, guardar enlaces permanentes y crear las páginas `galeria`, `galeria-panel`, `contacto`, `como-arrendar`, `condiciones-de-arriendo` y `politica-de-privacidad`. Esas seis ya responden 200 en lacasaa.cl. La página **`mi-reserva`** (título "Mi reserva", slug `mi-reserva`) ya está creada en producción con la plantilla "Mi reserva" (`template-mi-reserva.php`). Si no se elige esa plantilla, la página no muestra el formulario ni los productos. El tema no la crea solo.
+- **Producción (`lacasaa.cl`):** `CASA A Panel` activo, theme `CASA A` activo, `casa-a-catalogo` no instalado. Falta subir `casa-a-theme-1.4.114.zip` y `jwt-gallery-2.1.11.zip`, guardar enlaces permanentes y crear las páginas `galeria`, `galeria-panel`, `contacto`, `como-arrendar`, `condiciones-de-arriendo` y `politica-de-privacidad`. Esas seis ya responden 200 en lacasaa.cl. La página **`mi-reserva`** (título "Mi reserva", slug `mi-reserva`) ya está creada en producción con la plantilla "Mi reserva" (`template-mi-reserva.php`). Si no se elige esa plantilla, la página no muestra el formulario ni los productos. El tema no la crea solo.
 - **Credenciales:** `README.MD` tiene una contraseña en texto plano. No se repite aquí; debe quitarse del archivo y cambiarse.
 - **Recuadro "wordpress-proyecto3"** en las páginas: no está en el código del proyecto. Probablemente es una extensión del navegador; se comprueba en incógnito.
 
@@ -179,7 +182,7 @@ Ruta: `wp-content/plugins/jwt-gallery/`. Activo.
 - **Ley 21.719 (vigencia el 1 de diciembre de 2026):**
   - El banner debe informar la transferencia de datos fuera de Chile y las garantías, o remitir expresamente a la Política de privacidad, que debe contenerlo. El texto actual no lo menciona; se decidió no agregarlo todavía.
   - Registro del consentimiento en el servidor (la ley exige poder demostrarlo; hoy se guarda solo en el navegador).
-  - El banner aparece en cada visita por instrucción expresa; la ley no lo exige. Revisar con un abogado.
+  - El banner aparece una vez por sesión de navegación por instrucción expresa; la ley no lo exige. Revisar con un abogado.
   - Revisión de los textos con un abogado.
 - **Subida de piezas con "Error de red":** el diagnóstico de la consola mostró `ERR_NETWORK_CHANGED` y `ERR_NAME_NOT_RESOLVED` en `wp-json/jwt-gallery/v1/images`. Pendiente confirmar con la URL completa de la petición y con una imagen pequeña. Con curl, producción responde 406 (Apache) a multipart con archivo sin cabeceras de navegador; no se confirmó que afecte a los navegadores.
 - **Sitemap de usuarios:** `wp-sitemap-users-1.xml` expone los nombres de usuario. Pendiente decidir si se quita (no se cambió).
@@ -190,15 +193,17 @@ Ruta: `wp-content/plugins/jwt-gallery/`. Activo.
 - **Calendario de reservas** en Contacto (hoy hay solicitud de arriendo y formulario de mensaje).
 - **Despliegue a producción** de theme y plugins: definir cómo se suben los archivos.
 - Decidir si se borran `casa-a.zip` y `casa-a-catalogo.zip` (antiguos).
-- Confirmar en producción el selector de categoría padre al crear una subcategoría (plugin 2.1.6).
+- Confirmar en producción el selector de categoría padre al crear una subcategoría (plugin 2.1.11).
 - Revisar en producción que no queden copias fantasma de categorías borradas.
 - Quitar la contraseña de `README.MD` y cambiarla.
+- Revisar el tamaño de las categorías del menú lateral: se fijó en 1 rem junto con «Ver todo». Si no se quiere, restaurar el tamaño anterior.
+- Probar el plugin tras 2.1.6 a 2.1.11 en local: subir y editar una pieza, eliminarla, recargar `galeria-panel` varias veces, eliminar una categoría con subcategorías y cerrar sesión.
 - Revisar los estilos recuperados de Condiciones de arriendo: se tomaron de la transcripción de la sesión anterior.
 - Identificar el recuadro "wordpress-proyecto3" (probablemente una extensión del navegador).
 
 ## Cómo probar
 
-1. Entra a `http://localhost/wordpress/proyecto4/`: revisa la portada, el navbar (blanco al abrir el menú), el banner de cookies al pie (aparece en cada visita hasta aceptar o rechazar) y el logo.
+1. Entra a `http://localhost/wordpress/proyecto4/`: revisa la portada, el navbar (blanco al abrir el menú), el banner de cookies al pie (aparece una vez por sesión; tras aceptar o rechazar no vuelve al recargar) y el logo.
 2. Abre la hamburguesa: pulsa una categoría con flecha y revisa que solo se vean sus subcategorías, una debajo de otra; `‹` vuelve a la lista; "Ver todo" no tiene flecha.
 3. En `galeria-panel/` crea una categoría principal y una subcategoría; sube una pieza con principal, subcategoría y hasta 3 imágenes. Revisa que aparezca en `/producto/` bajo su subcategoría. Al eliminar una categoría con subcategorías, deben desaparecer también sus piezas.
 4. En `/producto/` prueba el buscador del navbar y el botón + de las categorías. Agrega un producto a "Mi reserva" y revisa el panel (6 por página).

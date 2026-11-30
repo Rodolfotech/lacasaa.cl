@@ -102,14 +102,6 @@ $casa_a_grupos = array(
 <main class="casa-a-main casa-a-catalogo-pagina">
 	<div class="casa-a-wrap">
 
-		<header class="casa-a-catalogo-cabecera">
-			<div>
-				<?php if ( $casa_a_es_busqueda ) : ?>
-					<h1 class="casa-a-catalogo-titulo"><?php echo esc_html( sprintf( __( 'Resultados para «%s»', 'casa-a' ), $casa_a_termino ) ); ?></h1>
-				<?php else : ?>
-				<?php endif; ?>
-			</div>
-		</header>
 
 		<div class="casa-a-catalogo-layout">
 

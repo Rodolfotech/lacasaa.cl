@@ -1239,3 +1239,8 @@ body.jg-blank-page {
 [data-jg-category-add] input[name="name"] {
 	text-transform: uppercase;
 }
+
+/* Panel: todo el panel (cabecera incluida) aparece a la vez, cuando el caché y los datos están listos */
+.jg-gallery--panel[data-jg-ready="0"] {
+	visibility: hidden;
+}

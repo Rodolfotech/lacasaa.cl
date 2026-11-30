@@ -10,6 +10,8 @@
 	'use strict';
 
 	var CLAVE = 'casa_a_cookies';
+	// Marca de sesión: el banner se muestra una vez por sesión de navegación (se borra al cerrar el navegador).
+	var CLAVE_SESION = 'casa_a_cookies_visto';
 	var banner = document.querySelector('[data-cookies]');
 
 	if (!banner) {
@@ -28,7 +30,22 @@
 		}
 	}
 
+	function marcarVisto() {
+		try {
+			window.sessionStorage.setItem(CLAVE_SESION, '1');
+		} catch (e) {}
+	}
+
+	function yaVisto() {
+		try {
+			return window.sessionStorage.getItem(CLAVE_SESION) === '1';
+		} catch (e) {
+			return false;
+		}
+	}
+
 	function guardar(decision) {
+		marcarVisto();
 		try {
 			window.localStorage.setItem(CLAVE, JSON.stringify({
 				decision: decision,
@@ -139,11 +156,14 @@
 
 	pintarEstado();
 
-	// La analítica sigue la última decisión guardada; el banner se muestra en cada visita hasta aceptar o rechazar.
+	// La analítica sigue la última decisión guardada. El banner se muestra una vez por sesión de navegación:
+	// si ya se aceptó o rechazó en esta sesión, al recargar no vuelve a aparecer.
 	if (vigente && vigente.decision === 'aceptado') {
 		activarAnalitica();
 	}
-	mostrar();
+	if (!yaVisto()) {
+		mostrar();
+	}
 
 	banner.querySelector('[data-cookies-aceptar]').addEventListener('click', aceptar);
 	banner.querySelector('[data-cookies-rechazar]').addEventListener('click', rechazar);

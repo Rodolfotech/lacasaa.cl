@@ -97,7 +97,7 @@ Estos cambios se hicieron en esta copia y no existen en el original de todoacril
 
 Plugin de WordPress que permite iniciar sesión mediante JWT (correo + contraseña) y gestionar una galería de imágenes organizada por categorías: subir, editar, eliminar y categorizar imágenes desde un panel autenticado, con una galería pública de solo lectura.
 
-- **Versión:** 2.1.6 (2026-11-27; ver §14). Producción: pendiente de subir `jwt-gallery-2.1.6.zip`.
+- **Versión:** 2.1.11 (2026-11-27; ver §14). Producción: pendiente de subir `jwt-gallery-2.1.11.zip`.
 - **Namespace REST:** `jwt-gallery/v1`
 - **Requiere:** PHP 7.2.24+, WordPress con usuarios ya existentes (usa la tabla `wp_users`)
 - **Ubicación:** `wp-content/plugins/jwt-gallery/`
@@ -4382,7 +4382,7 @@ Clic en **Cerrar sesión** (barra superior) → se borra la sesión local y el n
 
 ---
 
-## 14. Estado actual de `jwt-gallery` en lacasaa.cl (versión 2.1.6, 2026-11-27)
+## 14. Estado actual de `jwt-gallery` en lacasaa.cl (versión 2.1.11, 2026-11-27)
 
 Esta sección resume lo que hace el plugin hoy en lacasaa.cl. Las secciones anteriores describen el plugin original (proyecto3).
 
@@ -4441,3 +4441,25 @@ Esta sección resume lo que hace el plugin hoy en lacasaa.cl. Las secciones ante
 
 - **Eliminar una categoría es recursivo (regla del negocio):** `delete_category()` recorre todas las subcategorías de la categoría, borra las piezas de cada una junto con sus archivos locales (`uploads/jg-gallery/`), y después elimina los términos de abajo hacia arriba (subcategorías primero, principal al final). Nada queda huérfano. El espejo del catálogo se actualiza con `deleted_term`. La respuesta incluye `subcategories_deleted` y `pieces_deleted`.
 - **Verificación pendiente:** no se probó borrando una categoría con subcategorías en un entorno con datos reales. Probar en local antes de subir.
+
+### Cambios de la versión 2.1.7 (2026-11-27)
+
+- **Sin parpadeo al eliminar una pieza:** la tarjeta eliminada se quita de inmediato, y `loadImages()` solo muestra "Cargando imágenes…" en la primera carga. Las recargas mantienen las tarjetas hasta recibir los datos nuevos (antes la cuadrícula se vaciaba y volvía a llenarse).
+
+### Cambios de la versión 2.1.8 (2026-11-27)
+
+- **Panel sin partes vacías al recargar:** `galeria-panel` se muestra completo desde el servidor, pero la lista de categorías, las pestañas y las piezas se llenan después con datos de la API. Al recargar, esas partes aparecían vacías y luego se llenaban. Ahora el panel queda oculto (`data-jg-ready="0"`, `visibility: hidden` en `.jg-layout`) hasta que terminan de cargarse categorías y piezas. `loadImages()` devuelve su promesa para esperar.
+
+### Cambios de la versión 2.1.9 (2026-11-27)
+
+- **Panel visible siempre:** el panel se muestra al terminar la carga o, como máximo, a los 1,5 s. Así una petición que no responde (por ejemplo, con la sesión vencida) no deja el panel oculto. La versión 2.1.8 lo dejaba en blanco en ese caso.
+
+### Cambios de la versión 2.1.10 (2026-11-27)
+
+- **Recargar `galeria-panel` sin cambios visibles:** se quitó el ocultamiento del panel (las versiones 2.1.8 y 2.1.9 lo ocultaban hasta cargar y no resolvían el problema). Ahora, al cargar, el panel pinta primero lo último que mostró (guardado en `sessionStorage` como `jg_panel_cache`, con el usuario) y después pide los datos frescos. Si nada cambió, la vista queda igual. El caché guarda categorías, total de categorías, y las piezas de la vista por defecto; se borra al cerrar sesión.
+- **Renderizado compartido:** `pintarCategorias()` y `pintarPaginacion()` se usan al cargar desde caché y desde la API.
+- **Limitación:** si el navegador ya pintó la página antes de ejecutar el script, puede verse un instante con las listas vacías. Para eliminarlo del todo haría falta que el servidor renderice esos datos directamente.
+
+### Cambios de la versión 2.1.11 (2026-11-27)
+
+- **Todo el panel aparece a la vez:** `data-jg-ready="0"` oculta el panel completo (cabecera incluida) con `visibility: hidden` mientras se pinta el caché y se cargan los datos. Luego se muestra de una sola vez. Tiempo máximo de espera: 1,5 s. Antes, la cabecera se veía sola y el contenido aparecía después por etapas.
